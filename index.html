@@ -75,7 +75,7 @@
     }
 
     .container {
-      max-width: 1080px;
+      max-width: 1200px;
       margin: 0 auto;
       padding: 45px 20px 30px;
     }
@@ -98,12 +98,11 @@
       font-size: 15px;
     }
 
+    /* TROIS APPLICATIONS */
+
     .apps {
       display: grid;
-      grid-template-columns: repeat(
-        2,
-        minmax(0, 1fr)
-      );
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 22px;
     }
 
@@ -114,7 +113,7 @@
       background: white;
       border: 1px solid #e5def4;
       border-radius: 20px;
-      padding: 30px;
+      padding: 26px;
       text-decoration: none;
       color: inherit;
       box-shadow: 0 6px 24px rgba(48, 22, 110, 0.07);
@@ -153,6 +152,10 @@
 
     .board .app-icon {
       background: #e9f8f4;
+    }
+
+    .tasks .app-icon {
+      background: #eee8fb;
     }
 
     .app-card h3 {
@@ -232,6 +235,16 @@
       font-size: 12px;
     }
 
+    /* TABLETTE */
+
+    @media (max-width: 950px) {
+      .apps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* SMARTPHONE */
+
     @media (max-width: 650px) {
       header {
         padding: 48px 20px 55px;
@@ -290,7 +303,7 @@
         class="app-card battle"
         href="https://akaruiz18.github.io/Sales-Battle/"
         rel="noopener noreferrer"
-        aria-label="Ouvrir Sales Battle dans un nouvel onglet"
+        aria-label="Ouvrir Sales Battle"
       >
 
         <div class="app-icon">⚔️</div>
@@ -317,7 +330,7 @@
         class="app-card board"
         href="https://akaruiz18.github.io/sales-board/"
         rel="noopener noreferrer"
-        aria-label="Ouvrir Sales Board dans un nouvel onglet"
+        aria-label="Ouvrir Sales Board"
       >
 
         <div class="app-icon">🎯</div>
@@ -333,6 +346,33 @@
 
         <div class="launch">
           <span>Lancer Sales Board</span>
+          <span class="arrow">→</span>
+        </div>
+
+      </a>
+
+      <!-- SALES TACHES -->
+
+      <a
+        class="app-card tasks"
+        href="https://akaruiz18.github.io/sales-taches/"
+        rel="noopener noreferrer"
+        aria-label="Ouvrir Sales Tâches"
+      >
+
+        <div class="app-icon">✅</div>
+
+        <h3>Sales Tâches</h3>
+
+        <p>
+          Organisez les tâches quotidiennes,
+          suivez les présences de votre équipe
+          et visualisez la progression
+          de chaque vendeur.
+        </p>
+
+        <div class="launch">
+          <span>Lancer Sales Tâches</span>
           <span class="arrow">→</span>
         </div>
 
