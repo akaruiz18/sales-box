@@ -1,215 +1,166 @@
-"use strict";
-
+/* SALES BOX - NAVIGATION COMMUNE V1
+   Wallonie 2 - extensible aux autres districts
+   Aucun accès Supabase, aucune modification de données.
+*/
 (() => {
+  "use strict";
 
- const APPS = {
-  battle: {
-   name: "⚔️ Sales Battle",
-   url: "https://akaruiz18.github.io/sales-battle/"
-  },
-  board: {
-   name: "📊 Sales Board",
-   url: "https://akaruiz18.github.io/sales-board/"
-  },
-  taches: {
-   name: "✅ Sales Tâches",
-   url: "https://akaruiz18.github.io/sales-taches/"
-  },
-  organisation: {
-   name: "🏪 Shop Organisation",
-   url: "https://akaruiz18.github.io/shop-organisation/"
-  }
- };
+  const ROOT = "https://akaruiz18.github.io/";
 
- const SHOPS = [
-  {id:1,name:"Charleroi Rive Gauche"},
-  {id:2,name:"Namur"},
-  {id:3,name:"Châtelineau"},
-  {id:4,name:"Louvain-la-Neuve"},
-  {id:5,name:"Marche-en-Famenne"},
-  {id:6,name:"Bastogne"},
-  {id:7,name:"Flying"},
-  {id:8,name:"Corbais"},
-  {id:9,name:"Arlon"},
-  {id:10,name:"BelleFleur"},
-  {id:11,name:"Wavre"},
-  {id:12,name:"Dinant"}
- ];
+  const SHOPS = [
+    ["Charleroi Rive Gauche", 1, 1, 1, 1],
+    ["Arlon", 2, 9, 4, 2],
+    ["Bastogne", 3, 6, 11, 3],
+    ["BelleFleur", 10, 10, 2, 10],
+    ["Châtelineau", 4, 3, 10, 4],
+    ["Corbais", 5, 8, 7, 5],
+    ["Dinant", 6, 12, 8, 6],
+    ["Flying", 12, 7, 12, 12],
+    ["Louvain-la-Neuve", 7, 4, 6, 7],
+    ["Marche-en-Famenne", 8, 5, 5, 8],
+    ["Namur", 9, 2, 9, 9],
+    ["Wavre", 11, 11, 3, 11]
+  ];
 
- function normalize(value) {
-  return String(value || "")
-   .normalize("NFD")
-   .replace(/[\u0300-\u036f]/g,"")
-   .toLowerCase()
-   .replace(/[^a-z0-9]/g,"");
- }
+  // Chaque ligne :
+  // nom, id Sales Board, id Sales Tâches,
+  // id Shop Organisation, id de référence.
 
- function currentApp() {
-  const path=location.pathname.toLowerCase();
+  const APPS = {
+    battle: {
+      label: "⚔️ Sales Battle",
+      url: s =>
+        ROOT + "Sales-Battle/battle.html?shop=" +
+        encodeURIComponent(s[0])
+    },
+    board: {
+      label: "🎯 Sales Board",
+      url: s =>
+        ROOT + "sales-board/board-w2.html?shop=" + s[1]
+    },
+    tasks: {
+      label: "✅ Sales Tâches",
+      url: s =>
+        s[2] === 1
+          ? ROOT + "sales-taches/taches-charleroi.html"
+          : ROOT + "sales-taches/taches-w2.html?shop=" + s[2]
+    },
+    organisation: {
+      label: "🏪 Shop Organisation",
+      url: s =>
+        ROOT + "shop-organisation/organisation.html?shop=" + s[3]
+    }
+  };
 
-  if(path.includes("/sales-battle/")) return "battle";
-  if(path.includes("/sales-board/")) return "board";
-  if(path.includes("/sales-taches/")) return "taches";
-  if(path.includes("/shop-organisation/")) return "organisation";
-
-  return null;
- }
-
- function currentShop(app) {
-
-  const params=new URLSearchParams(location.search);
-
-  if(app==="battle") {
-   const name=params.get("shop");
-
-   return SHOPS.find(s=>
-    normalize(s.name)===normalize(name)
-   );
+  function normalize(value) {
+    return String(value || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
   }
 
-  if(app==="board" || app==="taches") {
-   const id=app==="taches" &&
-    location.pathname.includes("taches-charleroi")
-    ?1:Number(params.get("shop"));
+  function findShop(app, value) {
+    if (app === "battle") {
+      return SHOPS.find(s =>
+        normalize(s[0]) === normalize(value)
+      );
+    }
 
-   return SHOPS.find(s=>s.id===id);
-  }
+    const column = {
+      board: 1,
+      tasks: 2,
+      organisation: 3
+    }[app];
 
-  if(app==="organisation") {
-   const name=sessionStorage.getItem("so_shop_name");
+    if (!column) return null;
 
-   return SHOPS.find(s=>
-    normalize(s.name)===normalize(name)
-   );
-  }
-
-  return null;
- }
-
- function destination(app,shop) {
-
-  if(app==="battle") {
-   return APPS.battle.url+
-    "battle-w2.html?shop="+
-    encodeURIComponent(
-     shop.name==="Châtelineau"
-      ?"Chatelineau"
-      :shop.name
+    return SHOPS.find(s =>
+      s[column] === Number(value)
     );
   }
 
-  if(app==="board") {
-   return APPS.board.url+
-    "board-w2.html?shop="+shop.id;
-  }
+  function render(options = {}) {
+    const currentApp = options.app;
+    const target = document.getElementById(
+      options.targetId || "salesboxNavigation"
+    );
 
-  if(app==="taches") {
-   return APPS.taches.url+
-    (shop.id===1
-     ?"taches-charleroi.html"
-     :"taches-w2.html?shop="+shop.id);
-  }
+    if (!target || !APPS[currentApp]) return;
 
-  if(app==="organisation") {
-   return APPS.organisation.url+
-    "index.html?district=Wallonie%202&shop="+
-    encodeURIComponent(shop.name);
-  }
+    const shop = findShop(currentApp, options.shop);
 
-  return "#";
- }
-
- function init() {
-
-  const app=currentApp();
-  if(!app)return;
-
-  const shop=currentShop(app);
-  if(!shop)return;
-
-  const navigation=document.createElement("nav");
-  navigation.className="salesbox-quick-nav";
-  navigation.setAttribute(
-   "aria-label",
-   "Navigation entre les applications Sales Box"
-  );
-
-  const style=document.createElement("style");
-
-  style.textContent=`
-   .salesbox-quick-nav {
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    gap:9px;
-    flex-wrap:wrap;
-    margin:12px auto;
-   }
-
-   .salesbox-quick-nav a {
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    padding:11px 14px;
-    border-radius:11px;
-    background:#e4f0ff;
-    border:1px solid #bfd7f5;
-    color:#234e89;
-    text-decoration:none;
-    font:700 13px Arial,sans-serif;
-    transition:background .2s,transform .2s;
-   }
-
-   .salesbox-quick-nav a:hover {
-    background:#d1e5ff;
-    transform:translateY(-2px);
-   }
-
-   .salesbox-quick-nav a:focus-visible {
-    outline:3px solid #8155d8;
-    outline-offset:3px;
-   }
-
-   @media(max-width:600px) {
-    .salesbox-quick-nav a {
-     flex:1 1 135px;
-     font-size:12px;
-     padding:10px;
+    if (!shop) {
+      target.replaceChildren();
+      return;
     }
-   }
-  `;
 
-  document.head.appendChild(style);
+    if (!document.getElementById("salesbox-nav-style")) {
+      const style = document.createElement("style");
+      style.id = "salesbox-nav-style";
+      style.textContent = `
+        .salesbox-nav {
+          display:flex;
+          justify-content:center;
+          flex-wrap:wrap;
+          gap:10px;
+          margin:15px auto 22px;
+        }
+        .salesbox-nav a {
+          display:inline-flex;
+          align-items:center;
+          justify-content:center;
+          padding:12px 17px;
+          border-radius:11px;
+          background:#eee8fb;
+          border:1px solid #ddd1f5;
+          color:#4924a5;
+          font:700 13px Arial,sans-serif;
+          text-decoration:none;
+          transition:background .2s,transform .2s;
+        }
+        .salesbox-nav a:hover {
+          background:#e1d5fa;
+          transform:translateY(-2px);
+        }
+        .salesbox-nav a:focus-visible {
+          outline:3px solid #a782f0;
+          outline-offset:3px;
+        }
+        @media(max-width:450px) {
+          .salesbox-nav a {
+            flex:1 1 100%;
+          }
+        }
+        @media(prefers-reduced-motion:reduce) {
+          .salesbox-nav a {
+            transition:none;
+          }
+        }
+      `;
+      document.head.appendChild(style);
+    }
 
-  Object.entries(APPS).forEach(([key,value])=>{
+    target.replaceChildren();
+    target.classList.add("salesbox-nav");
 
-   if(key===app)return;
+    Object.entries(APPS).forEach(([key, app]) => {
+      if (key === currentApp) return;
 
-   const link=document.createElement("a");
+      const link = document.createElement("a");
+      link.href = app.url(shop);
+      link.textContent = app.label;
+      link.setAttribute(
+        "aria-label",
+        app.label + " - " + shop[0]
+      );
 
-   link.textContent=value.name;
-   link.href=destination(key,shop);
-
-   navigation.appendChild(link);
-
-  });
-
-  const target=
-   document.querySelector(".bottom-actions") ||
-   document.querySelector(".navigation") ||
-   document.querySelector(".shop-navigation") ||
-   document.querySelector(".actions");
-
-  if(target) {
-   target.insertAdjacentElement("afterend",navigation);
+      target.appendChild(link);
+    });
   }
 
- }
-
- if(document.readyState==="loading") {
-  document.addEventListener("DOMContentLoaded",init);
- }else{
-  init();
- }
-
+  window.SalesBoxNavigation = {
+    render,
+    findShop
+  };
 })();
